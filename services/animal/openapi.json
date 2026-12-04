@@ -1,0 +1,427 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Animal Service",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8001"
+    }
+  ],
+  "paths": {
+    "/animals": {
+      "get": {
+        "summary": "List animals",
+        "responses": {
+          "200": {
+            "description": "Records",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Animals"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Create animals",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnimalsInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Animals"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or record not found"
+          }
+        }
+      }
+    },
+    "/animals/{id}": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "get": {
+        "summary": "Get record",
+        "responses": {
+          "200": {
+            "description": "Record",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Animals"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Invalid request or record not found"
+          }
+        }
+      },
+      "put": {
+        "summary": "Replace record",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnimalsInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Animals"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or record not found"
+          },
+          "404": {
+            "description": "Invalid request or record not found"
+          }
+        }
+      },
+      "delete": {
+        "summary": "Delete record",
+        "responses": {
+          "204": {
+            "description": "Deleted"
+          },
+          "404": {
+            "description": "Invalid request or record not found"
+          }
+        }
+      }
+    },
+    "/breeds": {
+      "get": {
+        "summary": "List breeds",
+        "responses": {
+          "200": {
+            "description": "Records",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Breeds"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Create breeds",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BreedsInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Breeds"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or record not found"
+          }
+        }
+      }
+    },
+    "/breeds/{id}": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "get": {
+        "summary": "Get record",
+        "responses": {
+          "200": {
+            "description": "Record",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Breeds"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Invalid request or record not found"
+          }
+        }
+      },
+      "put": {
+        "summary": "Replace record",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BreedsInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Breeds"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or record not found"
+          },
+          "404": {
+            "description": "Invalid request or record not found"
+          }
+        }
+      },
+      "delete": {
+        "summary": "Delete record",
+        "responses": {
+          "204": {
+            "description": "Deleted"
+          },
+          "404": {
+            "description": "Invalid request or record not found"
+          }
+        }
+      }
+    },
+    "/animals/{id}/applications": {
+      "get": {
+        "summary": "Get related applications from adoption service",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Related data from remote service",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Record not found"
+          },
+          "502": {
+            "description": "Remote service unavailable"
+          }
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "summary": "Database health",
+        "responses": {
+          "200": {
+            "description": "Ready"
+          },
+          "503": {
+            "description": "Database unavailable"
+          }
+        }
+      }
+    },
+    "/openapi.json": {
+      "get": {
+        "summary": "OpenAPI document",
+        "responses": {
+          "200": {
+            "description": "OpenAPI JSON"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AnimalsInput": {
+        "type": "object",
+        "required": [
+          "name",
+          "species",
+          "breedId",
+          "status",
+          "description"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Luna"
+          },
+          "species": {
+            "type": "string",
+            "example": "Dog"
+          },
+          "breedId": {
+            "type": "string",
+            "example": ""
+          },
+          "status": {
+            "type": "string",
+            "example": "available"
+          },
+          "description": {
+            "type": "string",
+            "example": "Friendly and playful"
+          }
+        },
+        "additionalProperties": false
+      },
+      "Animals": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "species",
+          "breedId",
+          "status",
+          "description"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string",
+            "example": "Luna"
+          },
+          "species": {
+            "type": "string",
+            "example": "Dog"
+          },
+          "breedId": {
+            "type": "string",
+            "example": ""
+          },
+          "status": {
+            "type": "string",
+            "example": "available"
+          },
+          "description": {
+            "type": "string",
+            "example": "Friendly and playful"
+          }
+        },
+        "additionalProperties": false
+      },
+      "BreedsInput": {
+        "type": "object",
+        "required": [
+          "name",
+          "species"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Mixed breed"
+          },
+          "species": {
+            "type": "string",
+            "example": "Dog"
+          }
+        },
+        "additionalProperties": false
+      },
+      "Breeds": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "species"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string",
+            "example": "Mixed breed"
+          },
+          "species": {
+            "type": "string",
+            "example": "Dog"
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  }
+}

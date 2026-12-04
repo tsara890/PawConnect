@@ -1,0 +1,424 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Adoption Service",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8005"
+    }
+  ],
+  "paths": {
+    "/applications": {
+      "get": {
+        "summary": "List applications",
+        "responses": {
+          "200": {
+            "description": "Records",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Applications"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Create applications",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApplicationsInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Applications"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or record not found"
+          }
+        }
+      }
+    },
+    "/applications/{id}": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "get": {
+        "summary": "Get record",
+        "responses": {
+          "200": {
+            "description": "Record",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Applications"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Invalid request or record not found"
+          }
+        }
+      },
+      "put": {
+        "summary": "Replace record",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApplicationsInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Applications"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or record not found"
+          },
+          "404": {
+            "description": "Invalid request or record not found"
+          }
+        }
+      },
+      "delete": {
+        "summary": "Delete record",
+        "responses": {
+          "204": {
+            "description": "Deleted"
+          },
+          "404": {
+            "description": "Invalid request or record not found"
+          }
+        }
+      }
+    },
+    "/adoptions": {
+      "get": {
+        "summary": "List adoptions",
+        "responses": {
+          "200": {
+            "description": "Records",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Adoptions"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Create adoptions",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdoptionsInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Adoptions"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or record not found"
+          }
+        }
+      }
+    },
+    "/adoptions/{id}": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "get": {
+        "summary": "Get record",
+        "responses": {
+          "200": {
+            "description": "Record",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Adoptions"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Invalid request or record not found"
+          }
+        }
+      },
+      "put": {
+        "summary": "Replace record",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdoptionsInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Adoptions"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or record not found"
+          },
+          "404": {
+            "description": "Invalid request or record not found"
+          }
+        }
+      },
+      "delete": {
+        "summary": "Delete record",
+        "responses": {
+          "204": {
+            "description": "Deleted"
+          },
+          "404": {
+            "description": "Invalid request or record not found"
+          }
+        }
+      }
+    },
+    "/applications/{id}/animal": {
+      "get": {
+        "summary": "Get related animal from animal service",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Related data from remote service",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Record not found"
+          },
+          "502": {
+            "description": "Remote service unavailable"
+          }
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "summary": "Database health",
+        "responses": {
+          "200": {
+            "description": "Ready"
+          },
+          "503": {
+            "description": "Database unavailable"
+          }
+        }
+      }
+    },
+    "/openapi.json": {
+      "get": {
+        "summary": "OpenAPI document",
+        "responses": {
+          "200": {
+            "description": "OpenAPI JSON"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ApplicationsInput": {
+        "type": "object",
+        "required": [
+          "animalId",
+          "userId",
+          "status",
+          "reason"
+        ],
+        "properties": {
+          "animalId": {
+            "type": "string",
+            "example": ""
+          },
+          "userId": {
+            "type": "string",
+            "example": ""
+          },
+          "status": {
+            "type": "string",
+            "example": "pending"
+          },
+          "reason": {
+            "type": "string",
+            "example": "I can provide a loving home"
+          }
+        },
+        "additionalProperties": false
+      },
+      "Applications": {
+        "type": "object",
+        "required": [
+          "id",
+          "animalId",
+          "userId",
+          "status",
+          "reason"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "animalId": {
+            "type": "string",
+            "example": ""
+          },
+          "userId": {
+            "type": "string",
+            "example": ""
+          },
+          "status": {
+            "type": "string",
+            "example": "pending"
+          },
+          "reason": {
+            "type": "string",
+            "example": "I can provide a loving home"
+          }
+        },
+        "additionalProperties": false
+      },
+      "AdoptionsInput": {
+        "type": "object",
+        "required": [
+          "applicationId",
+          "animalId",
+          "date"
+        ],
+        "properties": {
+          "applicationId": {
+            "type": "string",
+            "example": ""
+          },
+          "animalId": {
+            "type": "string",
+            "example": ""
+          },
+          "date": {
+            "type": "string",
+            "example": "2026-12-01"
+          }
+        },
+        "additionalProperties": false
+      },
+      "Adoptions": {
+        "type": "object",
+        "required": [
+          "id",
+          "applicationId",
+          "animalId",
+          "date"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "applicationId": {
+            "type": "string",
+            "example": ""
+          },
+          "animalId": {
+            "type": "string",
+            "example": ""
+          },
+          "date": {
+            "type": "string",
+            "example": "2026-12-01"
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  }
+}

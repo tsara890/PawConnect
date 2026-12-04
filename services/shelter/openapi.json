@@ -1,0 +1,417 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Shelter Service",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8003"
+    }
+  ],
+  "paths": {
+    "/shelters": {
+      "get": {
+        "summary": "List shelters",
+        "responses": {
+          "200": {
+            "description": "Records",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Shelters"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Create shelters",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SheltersInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Shelters"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or record not found"
+          }
+        }
+      }
+    },
+    "/shelters/{id}": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "get": {
+        "summary": "Get record",
+        "responses": {
+          "200": {
+            "description": "Record",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Shelters"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Invalid request or record not found"
+          }
+        }
+      },
+      "put": {
+        "summary": "Replace record",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SheltersInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Shelters"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or record not found"
+          },
+          "404": {
+            "description": "Invalid request or record not found"
+          }
+        }
+      },
+      "delete": {
+        "summary": "Delete record",
+        "responses": {
+          "204": {
+            "description": "Deleted"
+          },
+          "404": {
+            "description": "Invalid request or record not found"
+          }
+        }
+      }
+    },
+    "/kennels": {
+      "get": {
+        "summary": "List kennels",
+        "responses": {
+          "200": {
+            "description": "Records",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Kennels"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Create kennels",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KennelsInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Kennels"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or record not found"
+          }
+        }
+      }
+    },
+    "/kennels/{id}": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "get": {
+        "summary": "Get record",
+        "responses": {
+          "200": {
+            "description": "Record",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Kennels"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Invalid request or record not found"
+          }
+        }
+      },
+      "put": {
+        "summary": "Replace record",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KennelsInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Kennels"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or record not found"
+          },
+          "404": {
+            "description": "Invalid request or record not found"
+          }
+        }
+      },
+      "delete": {
+        "summary": "Delete record",
+        "responses": {
+          "204": {
+            "description": "Deleted"
+          },
+          "404": {
+            "description": "Invalid request or record not found"
+          }
+        }
+      }
+    },
+    "/shelters/{id}/appointments": {
+      "get": {
+        "summary": "Get related appointments from visit service",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Related data from remote service",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Record not found"
+          },
+          "502": {
+            "description": "Remote service unavailable"
+          }
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "summary": "Database health",
+        "responses": {
+          "200": {
+            "description": "Ready"
+          },
+          "503": {
+            "description": "Database unavailable"
+          }
+        }
+      }
+    },
+    "/openapi.json": {
+      "get": {
+        "summary": "OpenAPI document",
+        "responses": {
+          "200": {
+            "description": "OpenAPI JSON"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "SheltersInput": {
+        "type": "object",
+        "required": [
+          "name",
+          "address",
+          "capacity"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Happy Paws"
+          },
+          "address": {
+            "type": "string",
+            "example": "Maribor"
+          },
+          "capacity": {
+            "type": "integer",
+            "example": 20
+          }
+        },
+        "additionalProperties": false
+      },
+      "Shelters": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "address",
+          "capacity"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string",
+            "example": "Happy Paws"
+          },
+          "address": {
+            "type": "string",
+            "example": "Maribor"
+          },
+          "capacity": {
+            "type": "integer",
+            "example": 20
+          }
+        },
+        "additionalProperties": false
+      },
+      "KennelsInput": {
+        "type": "object",
+        "required": [
+          "shelterId",
+          "name",
+          "capacity"
+        ],
+        "properties": {
+          "shelterId": {
+            "type": "string",
+            "example": ""
+          },
+          "name": {
+            "type": "string",
+            "example": "Kennel A"
+          },
+          "capacity": {
+            "type": "integer",
+            "example": 4
+          }
+        },
+        "additionalProperties": false
+      },
+      "Kennels": {
+        "type": "object",
+        "required": [
+          "id",
+          "shelterId",
+          "name",
+          "capacity"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "shelterId": {
+            "type": "string",
+            "example": ""
+          },
+          "name": {
+            "type": "string",
+            "example": "Kennel A"
+          },
+          "capacity": {
+            "type": "integer",
+            "example": 4
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  }
+}

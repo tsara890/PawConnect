@@ -1,0 +1,417 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Medical Service",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8002"
+    }
+  ],
+  "paths": {
+    "/vaccinations": {
+      "get": {
+        "summary": "List vaccinations",
+        "responses": {
+          "200": {
+            "description": "Records",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Vaccinations"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Create vaccinations",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VaccinationsInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Vaccinations"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or record not found"
+          }
+        }
+      }
+    },
+    "/vaccinations/{id}": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "get": {
+        "summary": "Get record",
+        "responses": {
+          "200": {
+            "description": "Record",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Vaccinations"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Invalid request or record not found"
+          }
+        }
+      },
+      "put": {
+        "summary": "Replace record",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VaccinationsInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Vaccinations"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or record not found"
+          },
+          "404": {
+            "description": "Invalid request or record not found"
+          }
+        }
+      },
+      "delete": {
+        "summary": "Delete record",
+        "responses": {
+          "204": {
+            "description": "Deleted"
+          },
+          "404": {
+            "description": "Invalid request or record not found"
+          }
+        }
+      }
+    },
+    "/treatments": {
+      "get": {
+        "summary": "List treatments",
+        "responses": {
+          "200": {
+            "description": "Records",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Treatments"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Create treatments",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TreatmentsInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Treatments"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or record not found"
+          }
+        }
+      }
+    },
+    "/treatments/{id}": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "get": {
+        "summary": "Get record",
+        "responses": {
+          "200": {
+            "description": "Record",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Treatments"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Invalid request or record not found"
+          }
+        }
+      },
+      "put": {
+        "summary": "Replace record",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TreatmentsInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Treatments"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or record not found"
+          },
+          "404": {
+            "description": "Invalid request or record not found"
+          }
+        }
+      },
+      "delete": {
+        "summary": "Delete record",
+        "responses": {
+          "204": {
+            "description": "Deleted"
+          },
+          "404": {
+            "description": "Invalid request or record not found"
+          }
+        }
+      }
+    },
+    "/vaccinations/{id}/applications": {
+      "get": {
+        "summary": "Get related applications from adoption service",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Related data from remote service",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Record not found"
+          },
+          "502": {
+            "description": "Remote service unavailable"
+          }
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "summary": "Database health",
+        "responses": {
+          "200": {
+            "description": "Ready"
+          },
+          "503": {
+            "description": "Database unavailable"
+          }
+        }
+      }
+    },
+    "/openapi.json": {
+      "get": {
+        "summary": "OpenAPI document",
+        "responses": {
+          "200": {
+            "description": "OpenAPI JSON"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "VaccinationsInput": {
+        "type": "object",
+        "required": [
+          "animalId",
+          "name",
+          "date"
+        ],
+        "properties": {
+          "animalId": {
+            "type": "string",
+            "example": ""
+          },
+          "name": {
+            "type": "string",
+            "example": "Rabies"
+          },
+          "date": {
+            "type": "string",
+            "example": "2026-12-01"
+          }
+        },
+        "additionalProperties": false
+      },
+      "Vaccinations": {
+        "type": "object",
+        "required": [
+          "id",
+          "animalId",
+          "name",
+          "date"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "animalId": {
+            "type": "string",
+            "example": ""
+          },
+          "name": {
+            "type": "string",
+            "example": "Rabies"
+          },
+          "date": {
+            "type": "string",
+            "example": "2026-12-01"
+          }
+        },
+        "additionalProperties": false
+      },
+      "TreatmentsInput": {
+        "type": "object",
+        "required": [
+          "animalId",
+          "description",
+          "date"
+        ],
+        "properties": {
+          "animalId": {
+            "type": "string",
+            "example": ""
+          },
+          "description": {
+            "type": "string",
+            "example": "Routine examination"
+          },
+          "date": {
+            "type": "string",
+            "example": "2026-12-01"
+          }
+        },
+        "additionalProperties": false
+      },
+      "Treatments": {
+        "type": "object",
+        "required": [
+          "id",
+          "animalId",
+          "description",
+          "date"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "animalId": {
+            "type": "string",
+            "example": ""
+          },
+          "description": {
+            "type": "string",
+            "example": "Routine examination"
+          },
+          "date": {
+            "type": "string",
+            "example": "2026-12-01"
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  }
+}
