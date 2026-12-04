@@ -1,0 +1,193 @@
+services:
+  animal-db:
+    image: mongo:7.0
+    command:
+    - mongod
+    - --wiredTigerCacheSizeGB
+    - '0.25'
+    volumes:
+    - animal-db-data:/data/db
+    healthcheck:
+      test:
+      - CMD
+      - mongosh
+      - --quiet
+      - --eval
+      - db.adminCommand({ping:1}).ok
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+  animal-service:
+    build: ./services/animal
+    ports:
+    - 8001:8001
+    environment:
+      MONGO_URL: mongodb://animal-db:27017
+      REMOTE_URL: http://adoption-service:8005
+    depends_on:
+      animal-db:
+        condition: service_healthy
+  medical-db:
+    image: mongo:7.0
+    command:
+    - mongod
+    - --wiredTigerCacheSizeGB
+    - '0.25'
+    volumes:
+    - medical-db-data:/data/db
+    healthcheck:
+      test:
+      - CMD
+      - mongosh
+      - --quiet
+      - --eval
+      - db.adminCommand({ping:1}).ok
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+  medical-service:
+    build: ./services/medical
+    ports:
+    - 8002:8002
+    environment:
+      MONGO_URL: mongodb://medical-db:27017
+      REMOTE_URL: http://adoption-service:8005
+    depends_on:
+      medical-db:
+        condition: service_healthy
+  shelter-db:
+    image: mongo:7.0
+    command:
+    - mongod
+    - --wiredTigerCacheSizeGB
+    - '0.25'
+    volumes:
+    - shelter-db-data:/data/db
+    healthcheck:
+      test:
+      - CMD
+      - mongosh
+      - --quiet
+      - --eval
+      - db.adminCommand({ping:1}).ok
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+  shelter-service:
+    build: ./services/shelter
+    ports:
+    - 8003:8003
+    environment:
+      MONGO_URL: mongodb://shelter-db:27017
+      REMOTE_URL: http://visit-service:8006
+    depends_on:
+      shelter-db:
+        condition: service_healthy
+  user-db:
+    image: mongo:7.0
+    command:
+    - mongod
+    - --wiredTigerCacheSizeGB
+    - '0.25'
+    volumes:
+    - user-db-data:/data/db
+    healthcheck:
+      test:
+      - CMD
+      - mongosh
+      - --quiet
+      - --eval
+      - db.adminCommand({ping:1}).ok
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+  user-service:
+    build: ./services/user
+    ports:
+    - 8004:8004
+    environment:
+      MONGO_URL: mongodb://user-db:27017
+      REMOTE_URL: http://shelter-service:8003
+    depends_on:
+      user-db:
+        condition: service_healthy
+  adoption-db:
+    image: mongo:7.0
+    command:
+    - mongod
+    - --wiredTigerCacheSizeGB
+    - '0.25'
+    volumes:
+    - adoption-db-data:/data/db
+    healthcheck:
+      test:
+      - CMD
+      - mongosh
+      - --quiet
+      - --eval
+      - db.adminCommand({ping:1}).ok
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+  adoption-service:
+    build: ./services/adoption
+    ports:
+    - 8005:8005
+    environment:
+      MONGO_URL: mongodb://adoption-db:27017
+      REMOTE_URL: http://animal-service:8001
+    depends_on:
+      adoption-db:
+        condition: service_healthy
+  visit-db:
+    image: mongo:7.0
+    command:
+    - mongod
+    - --wiredTigerCacheSizeGB
+    - '0.25'
+    volumes:
+    - visit-db-data:/data/db
+    healthcheck:
+      test:
+      - CMD
+      - mongosh
+      - --quiet
+      - --eval
+      - db.adminCommand({ping:1}).ok
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+  visit-service:
+    build: ./services/visit
+    ports:
+    - 8006:8006
+    environment:
+      MONGO_URL: mongodb://visit-db:27017
+      REMOTE_URL: http://shelter-service:8003
+    depends_on:
+      visit-db:
+        condition: service_healthy
+  frontend:
+    build: ./frontend
+    ports:
+    - 3000:80
+    depends_on:
+    - animal-service
+    - medical-service
+    - shelter-service
+    - user-service
+    - adoption-service
+    - visit-service
+volumes:
+  animal-db-data: {}
+  medical-db-data: {}
+  shelter-db-data: {}
+  user-db-data: {}
+  adoption-db-data: {}
+  visit-db-data: {}
