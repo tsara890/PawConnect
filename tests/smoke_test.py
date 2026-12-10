@@ -1,16 +1,24 @@
 """Run after docker compose up --build -d. Uses Python standard library only."""
 import json
+import os
+import base64
+import hmac
+import hashlib
 import time
 from urllib.request import Request, urlopen
 from urllib.error import HTTPError, URLError
 
 ports = {'animal': 8001, 'medical': 8002, 'shelter': 8003, 'user': 8004, 'adoption': 8005, 'visit': 8006}
 created = []
+token = ""
 
-def call(service, path, method='GET', data=None, expected=200):
+def call(service, path, method='GET', data=None, expected=200, auth=None):
     url = f'http://localhost:{ports[service]}{path}'
     body = json.dumps(data).encode() if data is not None else None
-    request = Request(url, data=body, method=method, headers={'Content-Type': 'application/json'})
+    headers = {'Content-Type': 'application/json'}
+    if auth is None: auth = token
+    if auth: headers['Authorization'] = 'Bearer ' + auth
+    request = Request(url, data=body, method=method, headers=headers)
     try:
         response = urlopen(request, timeout=10)
     except HTTPError as error:
@@ -46,6 +54,36 @@ for service in ports:
     spec = call(service, '/openapi.json')
     for method in ['get', 'post', 'put', 'delete']:
         assert sum(method in path for path in spec['paths'].values()) >= 2
+
+# Read the same local configuration used by Compose.
+config = {}
+with open('.env') as env_file:
+    for line in env_file:
+        if '=' in line and not line.startswith('#'):
+            key, value = line.strip().split('=', 1)
+            config[key] = value
+config.update(os.environ)
+credentials = {'email': config['LOGIN_EMAIL'], 'password': config['LOGIN_PASSWORD']}
+call('user', '/login', 'POST', {**credentials, 'password': ''}, 401)
+token = call('user', '/login', 'POST', credentials)['token']
+def decode(part):
+    return json.loads(base64.urlsafe_b64decode(part + '=' * (-len(part) % 4)))
+claims = decode(token.split('.')[1])
+assert all(key in claims for key in ['sub', 'name', 'iat', 'exp'])
+assert claims['exp'] > claims['iat']
+def encode(data):
+    return base64.urlsafe_b64encode(data).decode().rstrip('=')
+expired_claims = {**claims, 'iat': int(time.time()) - 120, 'exp': int(time.time()) - 60}
+unsigned = token.split('.')[0] + '.' + encode(json.dumps(expired_claims).encode())
+expired = unsigned + '.' + encode(hmac.new(config['JWT_SECRET'].encode(), unsigned.encode(), hashlib.sha256).digest())
+resources = {'animal':'animals', 'medical':'vaccinations', 'shelter':'shelters', 'user':'users', 'adoption':'applications', 'visit':'appointments'}
+for service, resource in resources.items():
+    path = '/' + resource
+    call(service, path, expected=401, auth='')
+    call(service, path, expected=401, auth='invalid')
+    assert 'expired' in call(service, path, expected=401, auth=expired)['error'].lower()
+    call(service, path)
+print('JWT checks passed on all six services.')
 
 try:
     breed = create('animal', 'breeds', {'name': 'Smoke test breed', 'species': 'Dog'})
