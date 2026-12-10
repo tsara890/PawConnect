@@ -23,6 +23,7 @@ services:
     ports:
     - 8001:8001
     environment:
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
       MONGO_URL: mongodb://animal-db:27017
       REMOTE_URL: http://adoption-service:8005
     depends_on:
@@ -52,6 +53,7 @@ services:
     ports:
     - 8002:8002
     environment:
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
       MONGO_URL: mongodb://medical-db:27017
       REMOTE_URL: http://adoption-service:8005
     depends_on:
@@ -81,6 +83,7 @@ services:
     ports:
     - 8003:8003
     environment:
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
       MONGO_URL: mongodb://shelter-db:27017
       REMOTE_URL: http://visit-service:8006
     depends_on:
@@ -110,6 +113,11 @@ services:
     ports:
     - 8004:8004
     environment:
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
+      LOGIN_EMAIL: ${LOGIN_EMAIL:?Set LOGIN_EMAIL in .env}
+      LOGIN_PASSWORD: ${LOGIN_PASSWORD:?Set LOGIN_PASSWORD in .env}
+      LOGIN_NAME: ${LOGIN_NAME:-Staff}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-1h}
       MONGO_URL: mongodb://user-db:27017
       REMOTE_URL: http://shelter-service:8003
     depends_on:
@@ -139,6 +147,7 @@ services:
     ports:
     - 8005:8005
     environment:
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
       MONGO_URL: mongodb://adoption-db:27017
       REMOTE_URL: http://animal-service:8001
     depends_on:
@@ -168,6 +177,7 @@ services:
     ports:
     - 8006:8006
     environment:
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
       MONGO_URL: mongodb://visit-db:27017
       REMOTE_URL: http://shelter-service:8003
     depends_on:
