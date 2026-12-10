@@ -1,3 +1,4 @@
+import jwt from 'jsonwebtoken';
 import express from 'express';
 import cors from 'cors';
 import mongoose from 'mongoose';
@@ -24,6 +25,27 @@ app.get('/health', async (req, res) => {
         res.status(503).json({ error: 'Database unavailable' });
     }
 });
+
+const jwtSecret = process.env.JWT_SECRET;
+if (!jwtSecret) throw new Error('JWT_SECRET is required');
+
+function authenticate(req, res, next) {
+    const header = req.get('Authorization') || '';
+    if (!header.startsWith('Bearer ')) {
+        return res.status(401).json({ error: 'JWT token required' });
+    }
+    try {
+        req.user = jwt.verify(header.slice(7), jwtSecret, { algorithms: ['HS256'] });
+        if (!req.user.sub || !req.user.name || !Number.isInteger(req.user.iat) || !Number.isInteger(req.user.exp)) {
+            return res.status(401).json({ error: 'Invalid JWT token' });
+        }
+        next();
+    } catch (error) {
+        res.status(401).json({ error: error.name === 'TokenExpiredError' ? 'JWT token expired' : 'Invalid JWT token' });
+    }
+}
+
+app.use(authenticate);
 
 // Convert the MongoDB identifier to the public API identifier.
 function publicRecord(record) {
@@ -181,7 +203,8 @@ app.get('/appointments/:id/shelter', async (req, res, next) => {
     try {
         const record = await Appointments.findById(req.params.id);
         if (!record) return res.status(404).json({ error: 'Record not found' });
-        const response = await fetch(`${remoteUrl}/shelters/${encodeURIComponent(record.shelterId)}`, { signal: AbortSignal.timeout(3000) });
+        const response = await fetch(`${remoteUrl}/shelters/${encodeURIComponent(record.shelterId)}`, { headers: { Authorization: req.get('Authorization') }, signal: AbortSignal.timeout(3000) });
+        if (response.status === 401) return res.status(401).json(await response.json());
         if (response.status === 404) return res.status(404).json({ error: 'Related record not found' });
         if (!response.ok) return res.status(502).json({ error: 'Remote service unavailable' });
         const data = await response.json();
