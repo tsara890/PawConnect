@@ -6,12 +6,16 @@ A small animal shelter administration platform for a two-person SOA assignment. 
 
 Requirements: Docker Desktop (or Docker Engine with Docker Compose v2). No local Node.js, Python or MongoDB installation is required to run the application.
 
+Create `.env` from `.env.example`, replace the secret with a random value (for example `openssl rand -hex 32`), and choose a strong staff password. Keep `.env` private; it is ignored by Git.
+
 ```sh
+cp .env.example .env
+# Edit .env before starting.
 docker compose up --build -d
 docker compose ps
 ```
 
-Open http://localhost:3000 in a browser. If a service is not ready yet, wait for its database health check and refresh the page. To inspect logs:
+Open http://localhost:3000 in a browser and log in using the configured staff credentials. If a service is not ready yet, wait for its database health check and refresh the page. To inspect logs:
 
 ```sh
 docker compose logs -f animal-service
@@ -88,3 +92,15 @@ The assignment references earlier subchapters that were not supplied. Verify thi
 ## Technology requirement
 
 The chosen technologies are Express.js (REST API), React (frontend), and Mongoose (MongoDB ODM). React and Mongoose are technically libraries; confirm that the instructor accepts them toward the three-framework requirement. All six backends use Express and Mongoose. No Python backend is needed; the optional smoke test still uses Python 3 and its standard library.
+
+## JWT authentication (Assignment 3)
+
+The user service issues HS256 tokens at `POST /login` using the staff email and password configured in `.env`. The token contains `sub` (staff email), `name`, `iat` and `exp`. All six services verify the signature, expiration and required claims using `JWT_SECRET`. All business endpoints require `Authorization: Bearer <token>`; health, API documentation and login remain public. Related-service requests forward the same header and propagate authentication failures.
+
+The React frontend keeps the JWT in memory, sends it with every business request and shows a dismissible toast on HTTP 401 before returning to login. Reloading or logging out discards the token. This is a local teaching example with one configured staff account, not a production identity system. Use HTTPS and a proper account store with hashed passwords for production. Existing managed user records remain separate from the staff account.
+
+### Verification
+
+From the project directory, after starting Docker Compose, run `python3 tests/smoke_test.py`. It checks login, required claims, missing/invalid/expired tokens on each service, CRUD on all twelve resources and all six cross-service requests. It removes its test records afterward.
+
+For the browser test, log in, inspect an API request in DevTools Network, and check its Authorization header. Try a wrong password. To test expiration, set `JWT_EXPIRES_IN=10s` in `.env`, run `docker compose up -d --force-recreate user-service`, log in, wait 11 seconds and click Refresh. An expiration toast should appear and the login form should return. Restore `JWT_EXPIRES_IN=1h` and recreate the user service afterwards.
