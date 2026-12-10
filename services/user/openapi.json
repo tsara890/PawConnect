@@ -26,6 +26,9 @@
                 }
               }
             }
+          },
+          "401": {
+            "description": "Missing, invalid or expired JWT"
           }
         }
       },
@@ -54,6 +57,9 @@
           },
           "400": {
             "description": "Invalid request or record not found"
+          },
+          "401": {
+            "description": "Missing, invalid or expired JWT"
           }
         }
       }
@@ -84,6 +90,9 @@
           },
           "404": {
             "description": "Invalid request or record not found"
+          },
+          "401": {
+            "description": "Missing, invalid or expired JWT"
           }
         }
       },
@@ -115,6 +124,9 @@
           },
           "404": {
             "description": "Invalid request or record not found"
+          },
+          "401": {
+            "description": "Missing, invalid or expired JWT"
           }
         }
       },
@@ -126,6 +138,9 @@
           },
           "404": {
             "description": "Invalid request or record not found"
+          },
+          "401": {
+            "description": "Missing, invalid or expired JWT"
           }
         }
       }
@@ -146,6 +161,9 @@
                 }
               }
             }
+          },
+          "401": {
+            "description": "Missing, invalid or expired JWT"
           }
         }
       },
@@ -174,6 +192,9 @@
           },
           "400": {
             "description": "Invalid request or record not found"
+          },
+          "401": {
+            "description": "Missing, invalid or expired JWT"
           }
         }
       }
@@ -204,6 +225,9 @@
           },
           "404": {
             "description": "Invalid request or record not found"
+          },
+          "401": {
+            "description": "Missing, invalid or expired JWT"
           }
         }
       },
@@ -235,6 +259,9 @@
           },
           "404": {
             "description": "Invalid request or record not found"
+          },
+          "401": {
+            "description": "Missing, invalid or expired JWT"
           }
         }
       },
@@ -246,6 +273,9 @@
           },
           "404": {
             "description": "Invalid request or record not found"
+          },
+          "401": {
+            "description": "Missing, invalid or expired JWT"
           }
         }
       }
@@ -279,6 +309,9 @@
           },
           "502": {
             "description": "Remote service unavailable"
+          },
+          "401": {
+            "description": "Missing, invalid or expired JWT"
           }
         }
       }
@@ -293,7 +326,8 @@
           "503": {
             "description": "Database unavailable"
           }
-        }
+        },
+        "security": []
       }
     },
     "/openapi.json": {
@@ -302,6 +336,56 @@
         "responses": {
           "200": {
             "description": "OpenAPI JSON"
+          }
+        },
+        "security": []
+      }
+    },
+    "/login": {
+      "post": {
+        "summary": "Staff login",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "email",
+                  "password"
+                ],
+                "properties": {
+                  "email": {
+                    "type": "string"
+                  },
+                  "password": {
+                    "type": "string",
+                    "format": "password"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "JWT issued",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "token": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid credentials"
           }
         }
       }
@@ -399,6 +483,18 @@
         },
         "additionalProperties": false
       }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
     }
-  }
+  },
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ]
 }
