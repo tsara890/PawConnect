@@ -37,3 +37,9 @@ th { color: #607367; background: #f4f7f3; }
 .muted { color: #697970; }
 pre { white-space: pre-wrap; overflow-wrap: anywhere; background: #f3f6f3; padding: 15px; border-radius: 8px; }
 @media (max-width: 700px) { .layout { flex-direction: column; } aside { width: 100%; } nav { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; } main { padding: 16px; } }
+
+.login-panel { max-width: 420px; margin: 60px auto; padding: 24px; }
+.login-panel form, .login-panel label { display: grid; gap: 12px; }
+.logout { position: fixed; top: 12px; right: 12px; z-index: 10; }
+.auth-toast { position: fixed; bottom: 20px; right: 20px; background: #991b1b; color: white; padding: 16px; border-radius: 8px; z-index: 20; }
+.auth-toast button { margin-left: 12px; }

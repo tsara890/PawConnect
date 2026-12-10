@@ -7,10 +7,16 @@ function api(service) {
     return `http://${window.location.hostname}:${service.port}`;
 }
 
-async function request(url, options) {
-    const response = await fetch(url, options);
+let token = '';
+
+async function request(url, options = {}) {
+    const headers = { ...options.headers, Authorization: `Bearer ${token}` };
+    const response = await fetch(url, { ...options, headers });
     if (!response.ok) {
         const body = await response.json().catch(() => ({}));
+        if (response.status === 401) {
+            window.dispatchEvent(new CustomEvent('auth-error', { detail: body.error || 'Authentication failed' }));
+        }
         throw new Error(body.error || `Request failed (${response.status})`);
     }
     if (response.status === 204) return null;
@@ -154,12 +160,66 @@ function ResourcePage({ service, resource }) {
     </>;
 }
 
-function App() {
+function Dashboard() {
     const [selected, setSelected] = useState(0);
     const [resourceIndex, setResourceIndex] = useState(0);
     const service = services[selected];
     const resource = service.resources[resourceIndex];
     return <div className="layout"><aside><div className="brand">🐾 PawConnect<small>Shelter management</small></div><nav>{services.map((item, index) => <div key={item.name} className="nav-group"><span>{item.title}</span>{item.resources.map((res, i) => <button key={res.name} className={selected === index && resourceIndex === i ? 'active' : ''} onClick={() => {setSelected(index); setResourceIndex(i);}}>{res.name}</button>)}</div>)}</nav></aside><main><ResourcePage key={`${service.name}/${resource.name}`} service={service} resource={resource}/></main></div>;
+}
+
+function App() {
+    const [loggedIn, setLoggedIn] = useState(false);
+    const [email, setEmail] = useState('');
+    const [password, setPassword] = useState('');
+    const [toast, setToast] = useState('');
+
+    useEffect(() => {
+        function authError(event) {
+            token = '';
+            setLoggedIn(false);
+            setToast(event.detail);
+        }
+        window.addEventListener('auth-error', authError);
+        return () => window.removeEventListener('auth-error', authError);
+    }, []);
+
+    useEffect(() => {
+        if (!toast) return;
+        const timer = setTimeout(() => setToast(''), 6000);
+        return () => clearTimeout(timer);
+    }, [toast]);
+
+    async function login(event) {
+        event.preventDefault();
+        try {
+            const response = await fetch(`http://${window.location.hostname}:8004/login`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email, password })
+            });
+            const data = await response.json();
+            if (!response.ok) throw new Error(data.error || 'Login failed');
+            token = data.token;
+            setPassword('');
+            setToast('');
+            setLoggedIn(true);
+        } catch (error) {
+            setToast(error.message);
+        }
+    }
+
+    return <>
+        {loggedIn ? <><button className="logout" onClick={() => { token = ''; setLoggedIn(false); }}>Log out</button><Dashboard/></> :
+            <section className="panel login-panel"><h1>PawConnect login</h1>
+                <form onSubmit={login}>
+                    <label>Email<input type="email" value={email} onChange={event => setEmail(event.target.value)} required/></label>
+                    <label>Password<input type="password" value={password} onChange={event => setPassword(event.target.value)} required/></label>
+                    <button type="submit">Log in</button>
+                </form>
+            </section>}
+        {toast && <div className="auth-toast" role="alert">{toast}<button onClick={() => setToast('')} aria-label="Dismiss">×</button></div>}
+    </>;
 }
 
 createRoot(document.getElementById('root')).render(<App/>);
