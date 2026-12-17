@@ -1,3 +1,4 @@
+import { createLogger } from './logger.js';
 import jwt from 'jsonwebtoken';
 import express from 'express';
 import cors from 'cors';
@@ -6,6 +7,8 @@ import { randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 
 const app = express();
+const { logRequest, remoteGet } = createLogger('animal');
+app.use(logRequest);
 // Allow cross-origin requests (frontend 3000 -> Animal Service 8001)
 app.use(cors());
 // Converst JSON request bodies -> JS objects you can get through req.body
@@ -207,7 +210,7 @@ app.get('/animals/:id/applications', async (req, res, next) => {
     try {
         const record = await Animals.findById(req.params.id);
         if (!record) return res.status(404).json({ error: 'Record not found' });
-        const response = await fetch(`${remoteUrl}/applications`, { headers: { Authorization: req.get('Authorization') }, signal: AbortSignal.timeout(3000) });
+        const response = await remoteGet(req, `${remoteUrl}/applications`, '/applications');
         if (response.status === 401) return res.status(401).json(await response.json());
         if (response.status === 404) return res.status(404).json({ error: 'Related record not found' });
         if (!response.ok) return res.status(502).json({ error: 'Remote service unavailable' });
@@ -222,7 +225,7 @@ app.use((error, req, res, next) => {
     if (error.status === 400 || error.name === 'ValidationError') {
         return res.status(400).json({ error: 'Invalid input' });
     }
-    console.error(error.message);
+    console.error('Service error', error.name);
     res.status(500).json({ error: 'Server error' });
 });
 
@@ -234,6 +237,6 @@ async function start() {
 }
 
 start().catch(error => {
-    console.error(error.message);
+    console.error('Service error', error.name);
     process.exit(1);
 });
