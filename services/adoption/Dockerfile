@@ -1,7 +1,7 @@
 FROM node:22-alpine
 WORKDIR /app
-COPY package.json ./
+COPY adoption/package.json ./
 RUN npm install --omit=dev
-COPY server.js openapi.json ./
+COPY adoption/server.js adoption/openapi.json broker.js logger.js ./
 EXPOSE 8005
 CMD ["npm", "start"]
