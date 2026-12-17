@@ -1,4 +1,28 @@
+x-broker: &broker
+  RABBITMQ_HOST: rabbitmq
+  RABBITMQ_USER: ${RABBITMQ_USER:?Set RABBITMQ_USER in .env}
+  RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:?Set RABBITMQ_PASSWORD in .env}
+  LOG_EXCHANGE: ${LOG_EXCHANGE:-pawconnect.logs}
+  LOG_QUEUE: ${LOG_QUEUE:-pawconnect.logging}
+  LOG_KEY: ${LOG_KEY:-log}
+
 services:
+  rabbitmq:
+    image: rabbitmq:4-management
+    hostname: rabbitmq
+    ports:
+    - 127.0.0.1:5672:5672
+    - 127.0.0.1:15672:15672
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD}
+    volumes:
+    - rabbitmq-data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_running"]
+      interval: 5s
+      timeout: 10s
+      retries: 20
   animal-db:
     image: mongo:7.0
     command:
@@ -19,10 +43,13 @@ services:
       retries: 20
       start_period: 10s
   animal-service:
-    build: ./services/animal
+    build:
+      context: ./services
+      dockerfile: animal/Dockerfile
     ports:
     - 8001:8001
     environment:
+      <<: *broker
       JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
       MONGO_URL: mongodb://animal-db:27017
       REMOTE_URL: http://adoption-service:8005
@@ -49,10 +76,13 @@ services:
       retries: 20
       start_period: 10s
   medical-service:
-    build: ./services/medical
+    build:
+      context: ./services
+      dockerfile: medical/Dockerfile
     ports:
     - 8002:8002
     environment:
+      <<: *broker
       JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
       MONGO_URL: mongodb://medical-db:27017
       REMOTE_URL: http://adoption-service:8005
@@ -79,10 +109,13 @@ services:
       retries: 20
       start_period: 10s
   shelter-service:
-    build: ./services/shelter
+    build:
+      context: ./services
+      dockerfile: shelter/Dockerfile
     ports:
     - 8003:8003
     environment:
+      <<: *broker
       JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
       MONGO_URL: mongodb://shelter-db:27017
       REMOTE_URL: http://visit-service:8006
@@ -109,10 +142,13 @@ services:
       retries: 20
       start_period: 10s
   user-service:
-    build: ./services/user
+    build:
+      context: ./services
+      dockerfile: user/Dockerfile
     ports:
     - 8004:8004
     environment:
+      <<: *broker
       JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
       LOGIN_EMAIL: ${LOGIN_EMAIL:?Set LOGIN_EMAIL in .env}
       LOGIN_PASSWORD: ${LOGIN_PASSWORD:?Set LOGIN_PASSWORD in .env}
@@ -143,10 +179,13 @@ services:
       retries: 20
       start_period: 10s
   adoption-service:
-    build: ./services/adoption
+    build:
+      context: ./services
+      dockerfile: adoption/Dockerfile
     ports:
     - 8005:8005
     environment:
+      <<: *broker
       JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
       MONGO_URL: mongodb://adoption-db:27017
       REMOTE_URL: http://animal-service:8001
@@ -173,15 +212,50 @@ services:
       retries: 20
       start_period: 10s
   visit-service:
-    build: ./services/visit
+    build:
+      context: ./services
+      dockerfile: visit/Dockerfile
     ports:
     - 8006:8006
     environment:
+      <<: *broker
       JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
       MONGO_URL: mongodb://visit-db:27017
       REMOTE_URL: http://shelter-service:8003
     depends_on:
       visit-db:
+        condition: service_healthy
+  logging-db:
+    image: mongo:7.0
+    command:
+    - mongod
+    - --wiredTigerCacheSizeGB
+    - '0.25'
+    volumes:
+    - logging-db-data:/data/db
+    healthcheck:
+      test:
+      - CMD
+      - mongosh
+      - --quiet
+      - --eval
+      - db.adminCommand({ping:1}).ok
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+  logging-service:
+    build:
+      context: ./services
+      dockerfile: logging/Dockerfile
+    ports:
+    - 8007:8007
+    environment:
+      <<: *broker
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
+      MONGO_URL: mongodb://logging-db:27017
+    depends_on:
+      logging-db:
         condition: service_healthy
   frontend:
     build: ./frontend
@@ -201,3 +275,5 @@ volumes:
   user-db-data: {}
   adoption-db-data: {}
   visit-db-data: {}
+  logging-db-data: {}
+  rabbitmq-data: {}
